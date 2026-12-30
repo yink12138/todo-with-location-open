@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'cn.nearby.todo.demo'
+    compileSdk 35
+    defaultConfig { applicationId 'cn.nearby.todo.demo'; minSdk 26; targetSdk 35; versionCode 42; versionName '0.2.40'
+        // Optional app-bound Android SDK key for distribution. Never supply a server secret.
+        def mapKey = providers.environmentVariable('SHUNSHOU_AMAP_ANDROID_KEY').getOrElse('').trim()
+        if (mapKey) {
+            if (!(mapKey ==~ /[A-Za-z0-9]{20,80}/)) throw new GradleException('Invalid Android SDK key format')
+            resValue 'string', 'shunshou_amap_android_key', mapKey
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+dependencies {
+    implementation 'com.amap.api:3dmap-location-search:10.1.200_loc6.4.9_sea9.7.4'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

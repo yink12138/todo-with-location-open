@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>顺手 · 位置待办</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="i-pin" d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path id="i-brand" d="M21 10c0 5.8-9 12-9 12S3 15.8 3 10a9 9 0 0 1 18 0Z M8.4 10.1l2.5 2.6 5-5.4"/><path id="i-bell" d="M5 10a7 7 0 1 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7Zm5 10q2 3 4 0"/><path id="i-vibrate" d="M9 4h6q2 0 2 2v12q0 2-2 2H9q-2 0-2-2V6q0-2 2-2ZM4 8v8M1 10v4M20 8v8M23 10v4"/><path id="i-add" d="M12 4v16M4 12h16"/><path id="i-back" d="M15 5l-7 7 7 7"/><path id="i-circle" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/><path id="i-done" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7.8 12l2.8 3 5.6-6"/><path id="i-more" d="M5 12h.4m6.4 0h.4m6.4 0h.4"/><path id="i-radius" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 1v4m0 14v4M1 12h4m14 0h4M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/><path id="i-arrow" d="M3 11 21 3l-8 18-2-8Z"/><path id="i-music" d="M9 17V6l11-3v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 0 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 0 1 7 0"/><path id="i-map" d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/></defs></svg>
+<main>
+<section id="home" class="page">
+<header class="hero">
+<div class="brandbar"><h1><span class="mark"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-brand"/></svg></span>顺手</h1>
+<button id="reminderSettings" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bell"/></svg><span id="reminderText">提醒设置</span></button></div>
+<div class="welcome"><h2 id="greeting"></h2><p id="today" class="heroDate"></p></div>
+</header>
+<div class="deck">
+<div class="tabs" role="group" aria-label="待办状态">
+<button id="activeTab" aria-pressed="true">进行中 <b id="activeCount">0</b></button>
+<button id="doneTab" aria-pressed="false">已完成 <b id="doneCount">0</b></button>
+</div>
+<div class="banner" id="banner" hidden><button id="status" type="button"></button></div>
+<div id="tasks"></div>
+<div class="empty" id="empty" hidden>
+<svg viewBox="0 0 196 114" class="flight" fill="none" aria-hidden="true">
+ <path fill="#e8f0ff" d="M12 83C7 68 17 56 30 55 23 36 48 21 64 34 78 1 140 11 137 42 164 32 176 52 171 64 191 68 192 91 173 93H31Q18 93 12 83"/>
+ <path fill="#fff" d="M32 52q3-10 13-9 8-23 24-4 12-2 17 13zm90 20q6-13 16-9 9-15 20 1 9 0 10 8z"/>
+ <path stroke="#82acff" stroke-width="2.2" stroke-dasharray="4 6" stroke-linecap="round" d="M7 72c36 44 87 5 54-8-30-13-20 66 54 0"/>
+ <path fill="#ffa061" d="M36 23v10m-5-5h10M160 83v8m-4-4h8" stroke="#ff9b58" stroke-width="2.6" stroke-linecap="round"/>
+ <circle cx="145" cy="19" r="4" fill="#ffb54d"/><circle cx="24" cy="61" r="3" fill="#9bc3ff"/>
+ <path fill="#2155d3" d="m96 52 6 28 33-55Z"/><path fill="#80baff" d="m102 80 4-23 29-32Z"/>
+ <path fill="#5a9aff" d="m66 41 69-16-39 27z"/><path fill="#266ef8" d="m106 57 29-32-1 49z"/>
+ <path d="m96 52 39-27-29 32-4 23z" fill="#fff"/>
+</svg>
+<h3 id="emptyTitle"></h3><p id="emptyHint"></p></div>
+<div class="createSpot"><button id="newTask" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-add"/></svg>新建待办</button></div>
+</div>
+</section>
+<section id="editor" class="page" hidden>
+<div class="nav"><button id="back" class="nav-btn" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg>返回</button><h1 id="editorTitle">新建待办</h1><button id="save" class="nav-btn" type="button">保存</button></div>
+<div class="group titleBox"><label for="title">待办内容</label><input id="title" type="text" enterkeyhint="done" autocomplete="off" maxlength="100" placeholder="到这里要做什么？"></div>
+<p id="migrationHint" class="error" hidden>请在地图中为这条旧待办选定一个地点，再保存。</p>
+<div class="group">
+<button id="pickMap" class="choice more" type="button"><span class="tile"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"/></svg></span><span class="desc"><strong>地图选点</strong><small id="selected">拖动地图或搜索地点</small><small id="selectedAddress" hidden></small></span></button>
+</div>
+<div class="group rangeBox">
+<div class="rangeLine"><label for="taskRadius">提醒范围</label><div><input id="taskRadius" type="text" inputmode="none" readonly value="300" aria-label="输入提醒范围（米）" aria-haspopup="dialog" aria-controls="radiusPad" aria-describedby="radiusHint">米</div></div>
+<input type="range" id="radiusSlider" min="10" max="500" step="1" value="300" aria-label="提醒范围（米）">
+<div class="rangeEnds"><span>10 米</span><span>500 米</span></div>
+<p id="radiusHint" class="muted">进入范围时提醒。小范围需要更高的定位精度。</p>
+</div>
+</section>
+<section id="tonePage" class="page" hidden>
+<div class="nav"><button id="toneBack" class="nav-btn" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-back"/></svg>返回</button><h1>提醒设置</h1><span></span></div>
+<div class="info"><span class="tile"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bell"/></svg></span><div><h3 id="alertMode"></h3><p class="sub">适用于所有位置待办</p></div></div>
+<div class="group">
+<label class="switch"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-music"/></svg>铃声</span><input id="soundEnabled" type="checkbox"></label>
+<div id="ringtoneOptions" hidden>
+<button id="systemTonesSwitch" class="choice more" type="button" aria-expanded="false" aria-controls="systemTones"><span>选择系统铃声</span><span id="toneName">系统默认</span></button>
+<div id="systemTones" hidden>
+<div id="toneList"></div>
+<p id="tonePreviewState" class="outside" role="status"></p>
+<button id="stopTonePreview" type="button" hidden>停止试听</button>
+</div>
+<button id="pickAudio" class="choice more" type="button">选择本地音乐</button>
+<button id="defaultTone" class="choice" type="button">恢复默认铃声</button>
+</div>
+<label class="switch"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-vibrate"/></svg>震动</span><input id="vibrationEnabled" type="checkbox"></label>
+
+<button id="fullScreenSettings" class="choice more" type="button" hidden>允许锁屏全屏提醒</button>
+<p id="alarmError" class="muted"></p>
+</div>
+<button id="reminderPermissions" class="primary" type="button" hidden>完善提醒权限</button>
+<details class="permission"><summary class="section-label">通知与后台权限</summary>
+<div><button id="notificationSettings" type="button">通知显示设置</button><button id="settings" type="button">应用权限</button></div>
+<div id="backgroundHelp" hidden><p id="backgroundHint"></p><button id="backgroundSettings" type="button">设置始终允许定位</button><button id="batterySettings" type="button">顺手的后台耗电设置</button></div>
+</details>
+<div class="group" id="mapKeySettings" hidden>
+<div class="field"><label for="key">高德 API Key</label><input id="key" type="password" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写高德 Android SDK Key"></div>
+<p id="keyState" class="muted"></p>
+<p class="muted">保存即同意高德服务及所需位置处理。<a href="https://lbs.amap.com/pages/privacy/">隐私说明</a></p>
+<button id="saveKey" type="button">保存 Key</button>
+</div>
+</section>
+</main>
+<div id="radiusPad" class="sheet" hidden>
+ <button type="button" id="radiusMask" class="sheet-mask" aria-label="取消输入" tabindex="-1"></button>
+ <section class="sheet-panel pad-panel" role="dialog" aria-modal="true" aria-labelledby="radiusTitle">
+  <div class="pad-title"><button id="radiusCancel">取消</button><h2 id="radiusTitle">提醒范围</h2><button id="radiusApply">确定</button></div>
+  <div class="pad-value"><output id="radiusDraft" aria-live="polite"></output> 米</div>
+  <p id="padHint">请输入 10–500 的整数</p>
+  <div id="radiusKeys">
+   <button>1</button><button>2</button><button>3</button>
+   <button>4</button><button>5</button><button>6</button>
+   <button>7</button><button>8</button><button>9</button>
+   <button data-key="clear">清空</button><button>0</button><button data-key="backspace" aria-label="退格">退格</button>
+  </div>
+ </section>
+</div>
+<div id="mapConsent" class="sheet" hidden>
+ <button type="button" class="sheet-mask" id="mapMask" aria-label="取消"></button>
+ <section class="sheet-panel consent" role="dialog" aria-modal="true" aria-labelledby="mapConsentTitle">
+  <h2 id="mapConsentTitle">使用高德地图</h2>
+  <p>为显示地图、搜索地点和判断到达，顺手会使用高德 SDK 处理位置、搜索词和必要的设备信息。<a href="https://lbs.amap.com/pages/privacy/">查看高德隐私说明</a></p>
+  <div class="flex"><button id="mapDecline">暂不使用</button><button class="primary" id="mapAccept">同意并选点</button></div>
+ </section>
+</div>
+<div id="sheet" class="sheet" hidden><button id="sheetMask" class="sheet-mask" type="button" aria-label="关闭"></button><div class="sheet-panel"><div class="sheet-group" id="sheetActions"></div></div></div><div id="toast" role="status" aria-live="polite" hidden></div>
+<aside id="alarmQuick" role="alert" hidden><p id="alarmQuickTitle"></p><button id="quickStopAlarm" type="button">关闭本次铃声和震动</button></aside>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const native=window.NearbyNative;
+let state={tasks:[],places:[]},editing=null,selected=null,pendingOpen='',toastTimer;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function command(action,data={}){if(!native){showMessage('请安装 Android 应用后再使用定位和保存');return;}native.command(JSON.stringify({action,...data}));}
+function sessionView(){
+ if(state.sessionStatus==='WAIT_PERMISSION')return {title:'等待授权',tone:'warn'};
+ if(state.sessionStatus==='WAIT_LOCATION')return {title:'正在等待位置',tone:'wait'};
+ if(state.sessionStatus==='RUNNING')return {title:'提醒运行中',tone:'ok'};
+ if(state.wanted&&state.tracking===false)return {title:'提醒已中断',tone:'warn'};
+ const reason=state.reason||'';
+ if(reason.includes('暂停'))return {title:'提醒已暂停',tone:'off'};
+ if(reason.includes('没有进行中'))return {title:'没有进行中的待办',tone:'off'};
+ if(reason.includes('授权')||reason.includes('无法启动'))return {title:'需要检查授权',tone:'warn'};
+ return {title:'提醒未开启',tone:'off'};
+}
+function usable(t){return t.state==='active'&&t.kind==='fixed'&&t.trigger==='arrive'&&Number.isInteger(t.radius)&&t.radius>=10&&t.radius<=500&&!t.start&&!t.end&&!t.expires;}
+window.showMessage=text=>{clearTimeout(toastTimer);$('toast').textContent=text||'操作未完成';$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4500);};
+window.receiveNative=data=>{
+ state=data||{};state.tasks=state.tasks||[];state.places=state.places||[];
+ const view=sessionView();
+ const needsPermissions=!!state.wanted&&!(state.locationPermission&&state.notifications);
+ $('banner').hidden=!state.wanted||view.tone!=='warn';
+ $('status').textContent=view.title+' · 查看提醒设置 ›';
+ $('reminderPermissions').hidden=!needsPermissions;
+ $('reminderText').textContent=needsPermissions?'提醒设置 · 待授权':'提醒设置';
+ updateGreeting();
+ const alert=state.alert||{};
+ const fullScreen=$('fullScreenSettings');
+ fullScreen.hidden=!(alert.soundEnabled||alert.vibrationEnabled)||!alert.enabled||(alert.fullScreenAllowed!==false&&alert.highPriority!==false);
+ fullScreen.textContent=alert.fullScreenAllowed===false?'允许锁屏全屏提醒':'开启高优先级通知';
+ fullScreen.onclick=()=>command(alert.fullScreenAllowed===false?'fullScreenSettings':'notificationSettings');
+ $('alertMode').textContent=[alert.soundEnabled?'铃声':'',alert.vibrationEnabled?'震动':''].filter(Boolean).join(' + ')||'仅发送通知';
+ $('toneName').textContent=toneLabel(alert.ringtoneName);showRingtoneOptions(!!alert.soundEnabled);$('vibrationEnabled').checked=!!alert.vibrationEnabled;
+ const audition=state.tonePreview||{},volumeHint=alert.alarmVolume===0?'闹钟音量为 0，请调高后试听。':'';$('tonePreviewState').textContent=(audition.active?'正在试听：'+audition.name:audition.error||'')+(volumeHint?' '+volumeHint:'');$('stopTonePreview').hidden=!audition.active;
+ document.querySelectorAll('[data-preview]').forEach(b=>{const active=audition.active&&b.dataset.preview===audition.uri;b.textContent=active?'停止':'试听';b.classList.toggle('on',active);});
+ const alarm=state.alarm||{};$('alarmError').textContent=alarm.error||'';
+ $('alarmQuick').hidden=!alarm.active;$('alarmQuickTitle').textContent=alarm.active?alarm.title+' · 正在提醒（剩余约 '+alarm.remainingSeconds+' 秒）':'';
+ $('backgroundHelp').hidden=!native||!!state.backgroundLocation&&!!state.batteryUnrestricted&&!state.vivoBackgroundSettings;
+ $('backgroundSettings').hidden=!!state.backgroundLocation;
+ $('batterySettings').hidden=!!state.batteryUnrestricted&&!state.vivoBackgroundSettings;
+ $('backgroundHint').textContent=state.vivoBackgroundSettings?'vivo：请在设置 → 电池 → 后台耗电管理中，为顺手允许后台高耗电；这项设置需在系统中确认。':'锁屏和切换应用后及时提醒，建议允许后台定位及后台运行。';
+ $('mapKeySettings').hidden=!!state.appMapKey;
+ $('keyState').textContent=state.keyConfigured?'已配置':'尚未填写';
+ $('key').placeholder=state.keyConfigured?'输入新 Key 可更换':'填写高德 Android SDK Key';
+ renderTasks();if(pendingOpen){const id=pendingOpen;pendingOpen='';openTask(id);}
+};
+function toneLabel(name){const text=name||'系统默认闹钟铃声';return text==='系统默认闹钟铃声'?'系统默认':text;}
+let completedView=false,lastCards='';
+function updateGreeting(){
+ const now=new Date(),hour=now.getHours();
+ const greeting=hour<6?'夜深了':hour<12?'上午好':hour<14?'中午好':hour<18?'下午好':'晚上好';
+ if($('greeting').textContent!==greeting)$('greeting').textContent=greeting;
+ const date=(now.getMonth()+1)+'月'+now.getDate()+'日<i></i>星期'+'日一二三四五六'[now.getDay()];
+ if($('today').innerHTML!==date)$('today').innerHTML=date;
+}
+function taskCard(t){
+ const place=state.places.find(p=>p.id===t.placeId),done=t.state==='completed';
+ const where=t.kind==='category'?'请选择具体地点':place?.name||'地点待确认';
+ const distance=!done&&t.kind==='fixed'?t.distanceLabel:'';
+ const tick=done?'<span class="tick" aria-label="已完成"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-done"/></svg></span>':'<button class="tick" data-op="complete" aria-label="完成 '+esc(t.title)+'"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-circle"/></svg></button>';
+ const title=done?'<h3 class="taskTitle">'+esc(t.title)+'</h3>':'<button class="taskTitle" data-op="edit">'+esc(t.title)+'</button>';
+ const range=!done&&t.kind==='fixed'?'<div class="tags">'+(distance?'<span class="pill distance"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>'+esc(distance)+'</span>':'')+'<span class="pill"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-radius"/></svg>距离 ≤ '+esc(t.radius)+' 米时提醒</span></div>':'';
+ return '<article class="cell'+(done?' done':'')+'" data-task="'+esc(t.id)+'">'+tick+'<div class="cell-main">'+title+'<div class="placeLine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pin"/></svg><span>'+esc(where)+'</span></div>'+range+'</div><button class="moreOp" data-op="more" aria-label="更多操作"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-more"/></svg></button></article>';
+}
+function renderTasks(){
+ const active=state.tasks.filter(t=>t.state!=='completed'),done=state.tasks.filter(t=>t.state==='completed');
+ $('activeCount').textContent=active.length;$('doneCount').textContent=done.length;
+ $('activeTab').setAttribute('aria-pressed',String(!completedView));
+ $('doneTab').setAttribute('aria-pressed',String(completedView));
+ const list=completedView?done:active;
+ const html=list.map(taskCard).join('');
+ if(lastCards!==html){$('tasks').innerHTML=html;lastCards=html;}
+ $('empty').hidden=list.length>0;
+ $('home').classList.toggle('noItems',!list.length);
+ if(!list.length){
+  $('emptyTitle').textContent=completedView?'还没有已完成的待办':done.length?'待办都完成啦':'还没有待办';
+  $('emptyHint').textContent=completedView?'完成的事项会保存在这里':'选个地点，经过时提醒你';
+ }
+}
+function showList(done){
+ const top=$('home').scrollTop;
+ completedView=done;renderTasks();
+ $('home').scrollTop=Math.min(top,$('home').querySelector('.deck').offsetTop);
+}
+$('activeTab').onclick=()=>showList(false);
+$('doneTab').onclick=()=>showList(true);
+$('status').onclick=()=>openTones();
+$('radiusSlider').oninput=()=>{$('taskRadius').value=$('radiusSlider').value;};
+// Draft edits stay local until confirmation. No system keyboard is required.
+let draft='',replaceRadius=false;
+function paintRadius(){
+ const valid=Number(draft)>=10&&Number(draft)<=500;
+ $('radiusDraft').textContent=draft||'—';
+ $('radiusDraft').classList.toggle('replace',replaceRadius);
+ $('radiusApply').disabled=!valid;
+ $('padHint').classList.toggle('error',!valid);
+}
+function openRadius(){
+ if(!$('radiusPad').hidden)return;
+ document.activeElement?.blur();
+ draft=$('taskRadius').value;replaceRadius=true;
+ $('radiusPad').hidden=false;paintRadius();
+ $('radiusCancel').focus({preventScroll:true});
+}
+function closeRadius(apply=false){
+ if(apply){
+  if($('radiusApply').disabled)return;
+  $('taskRadius').value=$('radiusSlider').value=draft;
+ }
+ $('radiusPad').hidden=true;
+ $('taskRadius').focus({preventScroll:true});
+}
+function radiusKey(key){
+ if(key==='clear')draft='';
+ else if(key==='backspace')draft=draft.slice(0,-1);
+ else if(/^[0-9]$/.test(key)){
+  if(replaceRadius||draft==='0')draft='';
+  if(draft.length<3)draft+=key;
+ }else return;
+ replaceRadius=false;
+ paintRadius();
+}
+for(const id of ['title','key']){
+ const field=$(id);
+ field.addEventListener('click',()=>{
+  if(document.activeElement===field && native?.showKeyboard)native.showKeyboard();
+ });
+ field.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();field.blur();}
+ });
+}
+$('taskRadius').onclick=openRadius;
+$('taskRadius').onkeydown=e=>{
+ if(['Enter',' '].includes(e.key)||/^[0-9]$/.test(e.key)){
+  e.preventDefault();e.stopPropagation();openRadius();radiusKey(e.key);
+ }
+};
+$('radiusKeys').onclick=e=>{
+ const button=e.target.closest('button');
+ if(button)radiusKey(button.dataset.key||button.textContent);
+};
+$('radiusMask').onclick=$('radiusCancel').onclick=()=>closeRadius();
+$('radiusApply').onclick=()=>closeRadius(true);
+document.addEventListener('keydown',e=>{
+ if($('radiusPad').hidden)return;
+ if(e.key==='Escape')closeRadius();
+ else if(e.key==='Enter')closeRadius(true);
+ else if(e.key==='Backspace')radiusKey('backspace');
+ else if(/^[0-9]$/.test(e.key))radiusKey(e.key);
+ else return;
+ e.preventDefault();
+});
+function editor(task){
+ $('radiusPad').hidden=true;$('mapConsent').hidden=true;
+ editing=task||null;selected=task?.kind==='fixed'?state.places.find(p=>p.id===task.placeId)||null:null;
+ $('title').value=task?.title||'';$('editorTitle').textContent=task?'编辑待办':'新建待办';
+ $('migrationHint').hidden=task?.kind!=='category';
+ $('taskRadius').value=task?.radius??300;$('radiusSlider').value=$('taskRadius').value;
+ $('save').disabled=false;
+ $('tonePage').hidden=true;$('home').hidden=true;$('editor').hidden=false;updateRule();window.scrollTo(0,0);
+}
+function updateRule(){
+ $('pickMap').classList.toggle('picked',!!selected);
+ $('selected').textContent=selected?.name||'拖动地图或搜索地点';
+ $('selectedAddress').textContent=selected?.address||'';
+ $('selectedAddress').hidden=!selected?.address;
+}
+window.openTask=id=>{const task=state.tasks.find(t=>t.id===id);if(!task){if(!state.nativeApp)pendingOpen=id;else showMessage('没有找到这条待办');return;}if(task.state==='active')editor(task);else {showList(true);document.querySelectorAll('[data-task]').forEach(row=>{if(row.dataset.task===id)row.scrollIntoView({block:'center'});});}};
+window.receivePlace=place=>{if($('editor').hidden)return;selected=place;updateRule();};
+window.receiveTones=list=>{
+ const tones=list||[];
+ if(!tones.length){$('toneList').innerHTML='<p class="muted">这台手机没有可用的闹钟铃声。</p>';return;}
+ const clock=ms=>{const sec=Math.round((Number(ms)||0)/1000);if(!sec)return '';return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};
+ $('toneList').innerHTML=tones.map((t,i)=>'<div class="tone"><div class="tone-mark"></div><div class="tone-main"><strong>'+esc(t.name)+'</strong>'+(clock(t.durationMs)?'<small>'+clock(t.durationMs)+'</small>':'')+'</div><button type="button" class="apply" data-preview="'+esc(t.uri)+'" data-preview-index="'+i+'">试听</button><button type="button" class="apply'+(t.current?' on':'')+'" data-tone="'+i+'">'+(t.current?'使用中':'应用')+'</button></div>').join('');
+ $('toneList').onclick=e=>{const preview=e.target.closest('[data-preview-index]');if(preview){const tone=tones[Number(preview.dataset.previewIndex)];if(state.tonePreview?.active&&state.tonePreview.uri===tone.uri)command('stopTonePreview');else command('previewTone',{uri:tone.uri,name:tone.name});return;}const button=e.target.closest('[data-tone]');if(!button||button.classList.contains('on'))return;const tone=tones[Number(button.dataset.tone)];command('applyTone',{uri:tone.uri,name:tone.name});};
+};
+window.commandDone=(action,ok)=>{if(action==='saveTask'){$('save').disabled=false;if(ok){editing=null;showList(false);leaveEditor();$('home').scrollTop=0;}}if(action==='saveKey'){$('saveKey').disabled=false;if(ok)$('key').value='';}if((action==='applyTone'||action==='defaultTone')&&ok&&!$('tonePage').hidden&&!$('systemTones').hidden)command('listTones');};
+function leaveEditor(){$('editor').hidden=true;$('home').hidden=false;}
+function toggleSystemTones(expanded){
+ $('systemTones').hidden=!expanded;
+ $('systemTonesSwitch').setAttribute('aria-expanded',String(expanded));
+ if(!expanded){if(state.tonePreview?.active)command('stopTonePreview');return;}
+ $('toneList').innerHTML=native?'<p class="muted">正在读取手机铃声…</p>':'<p class="muted">请在手机应用里查看系统铃声。</p>';
+ if(native)command('listTones');
+}
+function showRingtoneOptions(enabled){
+ $('soundEnabled').checked=enabled;
+ $('ringtoneOptions').hidden=!enabled;
+ if(!enabled&&!$('systemTones').hidden)toggleSystemTones(false);
+}
+function openTones(){$('editor').hidden=true;$('home').hidden=true;$('tonePage').hidden=false;toggleSystemTones(false);window.scrollTo(0,0);}
+function closeTones(){if(native)command('stopTonePreview');$('tonePage').hidden=true;$('home').hidden=false;}
+window.appBack=()=>{
+ if(!$('radiusPad').hidden){closeRadius();return true;}
+ if(!$('mapConsent').hidden){$('mapConsent').hidden=true;return true;}
+ if(!$('sheet').hidden){closeSheet();return true;}if(!$('tonePage').hidden){closeTones();return true;}if(!$('editor').hidden){if(!confirm('放弃未保存的修改？'))return true;leaveEditor();return true;}return false;};
+$('newTask').onclick=()=>editor();$('back').onclick=()=>appBack();
+$('tasks').onclick=e=>{const button=e.target.closest('[data-op]');if(!button)return;const id=button.closest('[data-task]').dataset.task,task=state.tasks.find(t=>t.id===id);if(!task)return;
+ const op=button.dataset.op;
+ if(op==='edit'){editor(task);return;}
+ if(op==='more'){
+  const actions=task.state==='active'?[{label:'编辑待办',run:()=>editor(task)}]:[];
+  actions.push({label:'删除待办',danger:true,run:()=>{if(confirm('删除这条待办？删除后不再提醒。'))command('taskAction',{id,revision:task.revision,op:'delete'});}}, {label:'取消'});
+  openSheet(actions);return;
+ }
+ if(op==='complete')command('taskAction',{id,revision:task.revision,op});
+};
+$('reminderPermissions').onclick=()=>command('reminderPermissions');
+$('settings').onclick=()=>command('settings');
+$('mapDecline').onclick=$('mapMask').onclick=()=>{$('mapConsent').hidden=true;};
+$('mapAccept').onclick=()=>{$('mapConsent').hidden=true;command('pickMap',{place:selected,consent:true});};
+$('pickMap').onclick=()=>{
+ if(state.appMapKey&&!state.consent){$('mapConsent').hidden=false;return;}
+ if(!state.keyConfigured){showMessage('请先在提醒设置中配置地图服务');return;}
+ command('pickMap',{place:selected});
+};
+$('notificationSettings').onclick=()=>command('notificationSettings');
+$('quickStopAlarm').onclick=()=>command('stopAlarm');
+$('backgroundSettings').onclick=()=>command('backgroundSettings');
+$('batterySettings').onclick=()=>command('batterySettings');
+$('reminderSettings').onclick=()=>openTones();$('toneBack').onclick=()=>closeTones();
+$('vibrationEnabled').onchange=()=>command('vibrationEnabled',{enabled:$('vibrationEnabled').checked});
+$('soundEnabled').onchange=()=>{
+ const enabled=$('soundEnabled').checked;
+ showRingtoneOptions(enabled);
+ command('soundEnabled',{enabled});
+};
+$('systemTonesSwitch').onclick=()=>toggleSystemTones($('systemTones').hidden);
+$('stopTonePreview').onclick=()=>command('stopTonePreview');
+$('pickAudio').onclick=()=>command('pickAudio');$('defaultTone').onclick=()=>command('defaultTone');
+$('saveKey').onclick=()=>{const key=$('key').value.trim();if(!key){showMessage(state.keyConfigured?'已保存 Key，输入新 Key 后可更换':'请填写高德 Android SDK Key');return;}if(!/^[A-Za-z0-9]{20,80}$/.test(key)){showMessage('请填写有效的高德 Android SDK Key');return;}$('saveKey').disabled=true;command('saveKey',{key,consent:true});};
+$('save').onclick=()=>{const title=$('title').value.trim();if(!title||title.length>100){showMessage('请填写 1—100 字事项');return;}if(!selected){showMessage('请先在地图中选点');return;}
+ const radius=Number($('taskRadius').value);if(!Number.isInteger(radius)||radius<10||radius>500){showMessage('提醒范围需为 10–500 米的整数');openRadius();return;}
+ $('save').disabled=true;command('saveTask',{task:{id:editing?.id||'',revision:editing?.revision||0,title,kind:'fixed',radius,place:selected}});};
+$('sheetMask').onclick=()=>closeSheet();
+function openSheet(rows){
+ $('sheetActions').innerHTML=rows.map((row,i)=>'<button type="button"'+(row.danger?' class="danger"':'')+' data-sheet="'+i+'">'+esc(row.label)+'</button>').join('');
+ $('sheetActions').onclick=e=>{const button=e.target.closest('[data-sheet]');if(!button)return;const row=rows[Number(button.dataset.sheet)];closeSheet();if(row.run)row.run();};
+ $('sheet').hidden=false;
+}
+function closeSheet(){$('sheet').hidden=true;}
+updateGreeting();renderTasks();
+if(native){try{receiveNative(JSON.parse(native.snapshot()));}catch(e){showMessage('等待原生模块连接');}}
+</script>
+</body></html>

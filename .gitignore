@@ -1,0 +1,61 @@
+# Android / Gradle 构建产物与缓存
+.gradle/
+.kotlin/
+build/
+out/
+.externalNativeBuild/
+.cxx/
+captures/
+.navigation/
+*.apk
+*.aab
+*.ap_
+*.idsig
+*.dex
+*.class
+*.hprof
+
+# 本机 SDK、模拟器配置和环境变量
+local.properties
+*.local.properties
+*.local.json
+.env
+.env.*
+!.env.example
+
+# 地图 Key、签名配置与私钥（示例文件使用 .example 后缀）
+secrets.properties
+keystore.properties
+signing.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+
+# 本项目的离线构建、实机报告与调试数据
+/build-offline/
+/build-check/
+/test-results/
+/adb-backups/
+/device-backups/
+*.log
+
+# 本机脚本缓存
+__pycache__/
+*.py[cod]
+
+# IDE 与操作系统临时文件
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# 保留源码、文档、tests、Gradle Wrapper 和所需 SDK .jar / .aar
